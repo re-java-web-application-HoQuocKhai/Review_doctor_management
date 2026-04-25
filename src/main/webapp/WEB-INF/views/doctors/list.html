@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <meta name="description" content="Danh sách bác sĩ - Hệ thống quản lý bác sĩ OnTap"/>
+    <title>Danh Sách Bác Sĩ | Doctor Management</title>
+    <style>
+        /* ===== CSS Reset & Base ===== */
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+        body {
+            font-family: 'Inter', 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+            min-height: 100vh;
+            color: #e2e8f0;
+            padding: 2rem 1rem;
+        }
+
+        /* ===== Page Header ===== */
+        .page-header {
+            text-align: center;
+            margin-bottom: 2.5rem;
+        }
+        .page-header h1 {
+            font-size: 2.4rem;
+            font-weight: 700;
+            background: linear-gradient(90deg, #a78bfa, #60a5fa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.5rem;
+        }
+        .page-header p {
+            color: #94a3b8;
+            font-size: 1rem;
+        }
+        .badge-count {
+            display: inline-block;
+            background: rgba(167,139,250,0.2);
+            border: 1px solid rgba(167,139,250,0.4);
+            color: #a78bfa;
+            padding: 0.25rem 0.9rem;
+            border-radius: 99px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-top: 0.75rem;
+        }
+
+        /* ===== Table Container ===== */
+        .table-container {
+            max-width: 1100px;
+            margin: 0 auto;
+            background: rgba(255,255,255,0.05);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+        }
+
+        /* ===== Table Styles ===== */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        thead {
+            background: linear-gradient(90deg, rgba(167,139,250,0.3), rgba(96,165,250,0.3));
+        }
+        thead th {
+            padding: 1rem 1.2rem;
+            text-align: left;
+            font-size: 0.8rem;
+            font-weight: 600;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: #c4b5fd;
+            white-space: nowrap;
+        }
+        tbody tr {
+            border-top: 1px solid rgba(255,255,255,0.06);
+            transition: background 0.2s ease;
+        }
+        tbody tr:hover {
+            background: rgba(255,255,255,0.07);
+        }
+        tbody td {
+            padding: 1rem 1.2rem;
+            font-size: 0.9rem;
+            vertical-align: middle;
+            color: #cbd5e1;
+        }
+
+        /* ===== Avatar ===== */
+        .avatar-cell {
+            width: 60px;
+        }
+        .avatar-img {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid rgba(167,139,250,0.5);
+            display: block;
+        }
+        .avatar-placeholder {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #a78bfa, #60a5fa);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: #fff;
+        }
+
+        /* ===== Doctor Name ===== */
+        .doctor-name {
+            font-weight: 600;
+            color: #f1f5f9;
+        }
+
+        /* ===== Specialty Badge ===== */
+        .specialty-badge {
+            display: inline-block;
+            background: rgba(96,165,250,0.15);
+            border: 1px solid rgba(96,165,250,0.35);
+            color: #93c5fd;
+            padding: 0.2rem 0.7rem;
+            border-radius: 99px;
+            font-size: 0.78rem;
+            font-weight: 500;
+            white-space: nowrap;
+        }
+
+        /* ===== Experience ===== */
+        .exp-cell {
+            font-weight: 600;
+            color: #a78bfa;
+        }
+
+        /* ===== Empty State ===== */
+        .empty-row td {
+            text-align: center;
+            padding: 3rem;
+            color: #64748b;
+            font-style: italic;
+        }
+
+        /* ===== Responsive ===== */
+        @media (max-width: 768px) {
+            .hide-mobile { display: none; }
+            body { padding: 1rem 0.5rem; }
+            .page-header h1 { font-size: 1.7rem; }
+            tbody td, thead th { padding: 0.75rem 0.75rem; }
+        }
+    </style>
+</head>
+<body>
+
+<header class="page-header">
+    <h1>🏥 Quản Lý Bác Sĩ</h1>
+    <p>Danh sách bác sĩ đang công tác tại hệ thống</p>
+    <span class="badge-count" th:text="'Tổng số: ' + ${#lists.size(doctors)} + ' bác sĩ'">Tổng số: 0 bác sĩ</span>
+</header>
+
+<main class="table-container">
+    <table>
+        <thead>
+            <tr>
+                <th>#</th>
+                <th class="avatar-cell">Ảnh</th>
+                <th>Họ và tên</th>
+                <th>Chuyên khoa</th>
+                <th>Kinh nghiệm</th>
+                <th class="hide-mobile">Số điện thoại</th>
+                <th class="hide-mobile">Địa chỉ</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- Lặp qua danh sách bác sĩ bằng th:each -->
+            <tr th:each="doctor, iterStat : ${doctors}">
+                <td th:text="${iterStat.count}">1</td>
+                <td class="avatar-cell">
+                    <!-- Hiển thị ảnh nếu có avatar, ngược lại dùng initials -->
+                    <img th:if="${doctor.avatar != null and !#strings.isEmpty(doctor.avatar)}"
+                         th:src="@{/uploads/{avatar}(avatar=${doctor.avatar})}"
+                         th:alt="${doctor.doctorName}"
+                         class="avatar-img"/>
+                    <div th:unless="${doctor.avatar != null and !#strings.isEmpty(doctor.avatar)}"
+                         class="avatar-placeholder"
+                         th:text="${#strings.substring(doctor.doctorName, 0, 1)}">B</div>
+                </td>
+                <td>
+                    <span class="doctor-name" th:text="${doctor.doctorName}">BS. Nguyễn Văn A</span>
+                </td>
+                <td>
+                    <span class="specialty-badge" th:text="${doctor.specialty}">Tim mạch</span>
+                </td>
+                <td class="exp-cell" th:text="${doctor.yearsOfExperience} + ' năm'">10 năm</td>
+                <td class="hide-mobile" th:text="${doctor.phone}">0901234567</td>
+                <td class="hide-mobile" th:text="${doctor.address}">Hà Nội</td>
+            </tr>
+
+            <!-- Hiển thị khi danh sách rỗng -->
+            <tr class="empty-row" th:if="${#lists.isEmpty(doctors)}">
+                <td colspan="7">Chưa có dữ liệu bác sĩ nào.</td>
+            </tr>
+        </tbody>
+    </table>
+</main>
+
+</body>
+</html>
